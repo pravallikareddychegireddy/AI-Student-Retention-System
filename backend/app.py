@@ -9,7 +9,9 @@ import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = 'student_retention_secret_2024'
-CORS(app)
+CORS(app, origins=[
+    "https://ai-student-retention-system1.onrender.com"
+])
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND = os.path.join(BASE_DIR, 'static')
