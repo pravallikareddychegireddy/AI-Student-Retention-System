@@ -1,11 +1,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Segoe UI', sans-serif;
-  background: #0f172a;
-  color: #e2e8f0;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1b0f2e 0%, #2a1745 50%, #3a235f 100%);
+  color: #E9E6F2;
   min-height: 100vh;
-/* Removed stray closing brace */
+  letter-spacing: 0.02em;
+}
+
 
 /* ── AUTH PAGE (split layout) ─────────────────────────────────── */
 .auth-page {

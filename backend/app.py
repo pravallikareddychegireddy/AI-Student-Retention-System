@@ -12,7 +12,7 @@ app.secret_key = 'student_retention_secret_2024'
 CORS(app)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FRONTEND = os.path.join(BASE_DIR, '..', 'frontend')
+FRONTEND = os.path.join(BASE_DIR, 'static')
 MONGO_URI = "mongodb+srv://chegireddypravallikareddy_db_user:oNPMKXqIlCAlOchI@cluster0.3kcpk2h.mongodb.net/?appName=Cluster0"
 client = MongoClient(MONGO_URI, tlsCAFile=certifi.where())
 db = client['student_retention']

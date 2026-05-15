@@ -2,7 +2,7 @@
 import numpy as np
 import pickle
 import os
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
+from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier, VotingClassifier
 from sklearn.metrics import classification_report, roc_auc_score, confusion_matrix
@@ -204,21 +204,25 @@ def load_model():
         return pickle.load(f)
 
 def predict_student(data: dict):
+    if not os.path.exists(MODEL_PATH):
+        raise FileNotFoundError('Model not trained yet. Please train the model first.')
     model = load_model()
-    row   = {col: data.get(col, 0) for col in FEATURE_COLS}
-    df    = pd.DataFrame([row])
-    prob  = float(model.predict_proba(df)[0][1])
-    pred  = int(model.predict(df)[0])
+    row = {col: data.get(col, 0) for col in FEATURE_COLS}
+    df  = pd.DataFrame([row])
+    # Strictly use model's predict_proba output — no fallback, no hardcoded values
+    prob = float(model.predict_proba(df)[0][1])
+    prob = max(0.0, min(1.0, prob))   # clamp to valid [0,1] range only
+    pred = int(model.predict(df)[0])
     risk_level = 'High' if prob >= 0.65 else 'Medium' if prob >= 0.35 else 'Low'
     return {
         'dropout_probability': round(prob, 4),
         'at_risk':    bool(pred),
         'risk_level': risk_level,
-        'recommendations':  get_recommendations(data, prob),
-        'explanation':      get_explanation(data, prob),
-        'career':           get_career(data),
-        'learning_path':    get_learning_path(data),
-        'warnings':         get_warnings(data),
+        'recommendations':   get_recommendations(data, prob),
+        'explanation':       get_explanation(data, prob),
+        'career':            get_career(data),
+        'learning_path':     get_learning_path(data),
+        'warnings':          get_warnings(data),
         'financial_support': get_financial_support(data)
     }
 
@@ -241,7 +245,7 @@ def get_explanation(data, prob):
     elif bal > 5000: reasons.append({'factor':'Tuition Balance','value':f'${bal:,.0f}','impact':'Medium','detail':'Significant balance'})
     if fail >= 3:   reasons.append({'factor':'Previous Failures','value':str(fail),'impact':'High','detail':'Multiple course failures'})
     elif fail >= 2: reasons.append({'factor':'Previous Failures','value':str(fail),'impact':'Medium','detail':'Prior failures on record'})
-    if not reasons: reasons.append({'factor':'Overall','value':f'{round(prob*100)}%','impact':'Low','detail':'No major risk factors'})
+    if not reasons: reasons.append({'factor':'Overall','value':f'{round(prob*100)}%','impact':'Low','detail':'No major risk factors identified'})
     return reasons
 
 def get_recommendations(data, prob):
